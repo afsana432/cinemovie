@@ -36,6 +36,11 @@ import {
   syncCategoryFromTmdb,
   syncMovieDetailsFromTmdb,
 } from './src/services/tmdbService.ts';
+import {
+  isPythonMlConfigured,
+  notifyPythonProfileUpdated,
+  triggerPythonTraining,
+} from './src/services/mlClientService.ts';
 
 const app = express();
 const PORT = Number(process.env['PORT'] || 3000);
@@ -402,6 +407,23 @@ app.get('/api/recommendations/similar/:id', optionalAuth, async (req: AuthReques
   }
 });
 
+app.post('/api/recommendations/train', requireAuth, async (_req: AuthRequest, res: Response) => {
+  try {
+    if (!isPythonMlConfigured()) {
+      res.status(200).json({
+        status: 'in_process_ready',
+        message: 'In-process TF-IDF and collaborative engine reads live SQL data automatically. Configure PYTHON_ML_URL to retrain the external FastAPI service.',
+      });
+      return;
+    }
+    const result = await triggerPythonTraining();
+    res.json({ status: 'trained', result });
+  } catch (error) {
+    console.error('POST /api/recommendations/train error:', error);
+    res.status(502).json({ error: 'Python ML service could not be reached for retraining.' });
+  }
+});
+
 // ==========================================
 // 4. User Preferences Routes
 // ==========================================
@@ -454,6 +476,7 @@ app.put('/api/preferences', requireAuth, async (req: AuthRequest, res: Response)
       .innerJoin(genres, eq(userPreferences.genreId, genres.id))
       .where(eq(userPreferences.userId, user.id));
 
+    notifyPythonProfileUpdated(user.id);
     res.json({
       message: 'Preferences saved. Your recommendations have been updated.',
       genreIds: updated.map((g) => g.id),
@@ -689,6 +712,7 @@ app.post('/api/watch-history', requireAuth, async (req: AuthRequest, res: Respon
           set: { status: 'watched' },
         });
     });
+    notifyPythonProfileUpdated(user.id);
     res.json({ message: 'Marked as watched.' });
   } catch (error) {
     console.error('POST /api/watch-history error:', error);
@@ -904,6 +928,7 @@ app.post('/api/ratings', requireAuth, async (req: AuthRequest, res: Response) =>
       return upserted;
     });
 
+    notifyPythonProfileUpdated(user.id);
     res.status(201).json({
       rating: saved,
       message: 'Your rating and review have been saved.',
@@ -944,6 +969,7 @@ app.put('/api/ratings/:id', requireAuth, async (req: AuthRequest, res: Response)
       return;
     }
 
+    notifyPythonProfileUpdated(user.id);
     res.json({ rating: updated, message: 'Review updated successfully.' });
   } catch (error) {
     console.error('PUT /api/ratings/:id error:', error);

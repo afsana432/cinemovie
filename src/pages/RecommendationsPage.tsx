@@ -111,12 +111,12 @@ export function RecommendationsPage() {
         </div>
       </div>
 
-      {/* Transparent scoring formula strip */}
+      {/* Transparent hybrid scoring formula strip */}
       <div className="p-4 sm:p-5 rounded-2xl bg-[#12121D] border border-white/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="text-sm font-medium text-white">Scoring Formula</div>
+          <div className="text-sm font-medium text-white">Hybrid Scoring Formula</div>
           <p className="text-xs text-slate-400 font-mono">
-            Score = (Genre Match × 0.45) + (Rating Preference × 0.25) + (Popularity × 0.15) + (Recency × 0.15)
+            Score = (Content Similarity × 0.35) + (Genre Preference × 0.25) + (Collaborative × 0.20) + (Popularity × 0.10) + (Recency × 0.10)
           </p>
         </div>
         <div className="text-xs text-slate-300">
@@ -129,7 +129,8 @@ export function RecommendationsPage() {
       {isColdStart && (
         <div className="p-4 rounded-xl bg-[#191430] border border-[#8B5CF6]/35 text-sm text-indigo-100">
           You have not rated any movies yet. These starter picks blend your favourite genres with
-          top-rated popular films. Rate a few movies to activate personal rating preference scoring.
+          TF-IDF content features and popularity. Rate a few movies to activate full hybrid and
+          collaborative scoring.
         </div>
       )}
 
@@ -159,18 +160,31 @@ export function RecommendationsPage() {
                 onUpdated={() => void loadRecommendations()}
               />
               <div className="p-3.5 rounded-xl bg-[#12121D] border border-white/[0.06] space-y-2">
-                <ScoreBar label="Genre Match (45%)" value={movie.scoreBreakdown.genreMatch} color="#8B5CF6" />
                 <ScoreBar
-                  label="Rating Affinity (25%)"
-                  value={movie.scoreBreakdown.ratingPreference}
+                  label="Content Similarity (35%)"
+                  value={movie.scoreBreakdown.contentSimilarity}
+                  color="#8B5CF6"
+                />
+                <ScoreBar
+                  label="Genre Preference (25%)"
+                  value={movie.scoreBreakdown.genrePreference}
+                  color="#A855F7"
+                />
+                <ScoreBar
+                  label="Collaborative Filtering (20%)"
+                  value={movie.scoreBreakdown.collaborativeFiltering}
                   color="#E11D48"
                 />
                 <ScoreBar
-                  label="Popularity (15%)"
+                  label="Popularity (10%)"
                   value={movie.scoreBreakdown.popularityScore}
                   color="#6366F1"
                 />
-                <ScoreBar label="Recency (15%)" value={movie.scoreBreakdown.recencyScore} color="#F59E0B" />
+                <ScoreBar
+                  label="Recency (10%)"
+                  value={movie.scoreBreakdown.recencyScore}
+                  color="#F59E0B"
+                />
               </div>
             </div>
           ))}

@@ -320,9 +320,9 @@ export function HomePage() {
                   Personalized Recommendation Engine
                 </div>
                 <p className="text-sm text-slate-300 leading-relaxed">
-                  Rate films you have watched and choose preferred genres. CineMatch combines genre
-                  match (45%), rating affinity (25%), popularity (15%), and recency (15%) to rank
-                  what you should watch next.
+                  Rate films you have watched and choose preferred genres. CineMatch combines TF-IDF
+                  content similarity (35%), genre preference (25%), collaborative filtering (20%),
+                  popularity (10%), and recency (10%) to rank what you should watch next.
                 </p>
               </div>
               <Link

@@ -38,8 +38,9 @@ export interface Movie {
 }
 
 export interface ScoreBreakdown {
-  genreMatch: number;
-  ratingPreference: number;
+  contentSimilarity: number;
+  genrePreference: number;
+  collaborativeFiltering: number;
   popularityScore: number;
   recencyScore: number;
   totalScore: number;

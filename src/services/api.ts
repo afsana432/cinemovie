@@ -85,8 +85,15 @@ export const api = {
 
   // Recommendations
   async getRecommendations(limit = 12): Promise<{
+    engine: string;
     isColdStart: boolean;
-    weights: { genreMatch: number; ratingPreference: number; popularity: number; recency: number };
+    weights: {
+      contentSimilarity: number;
+      genrePreference: number;
+      collaborativeFiltering: number;
+      popularity: number;
+      recency: number;
+    };
     recommendations: RecommendedMovie[];
   }> {
     const { data } = await apiClient.get('/recommendations', { params: { limit } });

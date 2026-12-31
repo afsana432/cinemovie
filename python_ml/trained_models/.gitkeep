@@ -1,0 +1,6 @@
+# Run `python train_model.py` after installing requirements.txt to generate:
+# - tfidf_vectorizer.joblib
+# - movie_vectors.joblib
+# - movie_index.joblib
+# - collaborative_model.joblib
+# - model_metadata.json
